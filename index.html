@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07080d">
+  <meta name="description" content="FlowState Stadium — Real-time crowd intelligence for 50,000+ capacity venues. Live heatmaps, smart food ordering, exit routing & social zones.">
+  <title>FlowState Stadium</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ── Header ────────────────────────── -->
+    <header class="header">
+      <div class="header__brand">
+        <div class="header__logo">FS</div>
+        <div>
+          <div class="header__title">FlowState Stadium</div>
+          <div class="header__subtitle">MetLife Arena · Live Event</div>
+        </div>
+      </div>
+      <div class="header__live" id="liveIndicator">LIVE</div>
+    </header>
+
+    <!-- ── Notification Toast ────────────── -->
+    <div class="toast hidden" id="toast">
+      <div class="toast__icon">🟢</div>
+      <div class="toast__text">
+        <div class="toast__title" id="toastTitle">Green-Path Alert</div>
+        <div class="toast__body" id="toastBody">Gate D has lowest congestion. Head there now!</div>
+      </div>
+      <button class="toast__dismiss" id="toastDismiss" aria-label="Dismiss">✕</button>
+    </div>
+
+    <!-- ═══════════════════════════════════ -->
+    <!-- TAB 1: HEATMAP                      -->
+    <!-- ═══════════════════════════════════ -->
+    <div class="tab-content">
+      <div class="tab-panel active" id="panel-heatmap">
+        <h1 class="section-title">Live Crowd Density</h1>
+        <p class="section-desc">Real-time data from 128 IoT sensors across the venue. Updated every 2 seconds.</p>
+
+        <div class="heatmap-stats">
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--cyan font-mono" id="statAttendance">48,291</div>
+            <div class="stat-card__label">Attendance</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--amber font-mono" id="statAvgDensity">67%</div>
+            <div class="stat-card__label">Avg Density</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--red font-mono" id="statHotspots">3</div>
+            <div class="stat-card__label">Hotspots</div>
+          </div>
+        </div>
+
+        <div class="heatmap-container">
+          <canvas class="heatmap-canvas" id="heatmapCanvas" width="440" height="360"></canvas>
+          <div class="heatmap-legend">
+            <span>Low</span>
+            <div class="legend-gradient"></div>
+            <span>High</span>
+          </div>
+        </div>
+
+        <h2 class="section-title" style="font-size:16px;">Zone Breakdown</h2>
+        <div class="zone-list" id="zoneList"></div>
+      </div>
+
+      <!-- ═══════════════════════════════════ -->
+      <!-- TAB 2: CONCESSIONS                  -->
+      <!-- ═══════════════════════════════════ -->
+      <div class="tab-panel" id="panel-food">
+        <h1 class="section-title">Smart Concessions</h1>
+        <p class="section-desc">Order ahead with predictive Time-to-Food. We'll tell you exactly when to walk so your food is ready on arrival.</p>
+
+        <div class="heatmap-stats">
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--green font-mono" id="statAvgTTF">4:20</div>
+            <div class="stat-card__label">Avg TTF</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--cyan font-mono" id="statOpenStands">18</div>
+            <div class="stat-card__label">Open Stands</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--amber font-mono" id="statActiveOrders">342</div>
+            <div class="stat-card__label">Active Orders</div>
+          </div>
+        </div>
+
+        <div id="concessionList"></div>
+      </div>
+
+      <!-- ═══════════════════════════════════ -->
+      <!-- TAB 3: EXIT STRATEGY                -->
+      <!-- ═══════════════════════════════════ -->
+      <div class="tab-panel" id="panel-exit">
+        <h1 class="section-title">Green-Path Exit</h1>
+        <p class="section-desc">Personalized exit routing based on real-time gate congestion and your preferred transit. Updated live.</p>
+
+        <div class="heatmap-stats">
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--green font-mono" id="statBestETA">3:40</div>
+            <div class="stat-card__label">Best ETA</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--cyan font-mono" id="statGatesOpen">12</div>
+            <div class="stat-card__label">Gates Open</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value stat-card__value--amber font-mono" id="statExiting">8,420</div>
+            <div class="stat-card__label">Exiting Now</div>
+          </div>
+        </div>
+
+        <div id="exitList"></div>
+
+        <button class="btn btn--green mt-lg" id="btnTriggerExit" aria-label="Simulate exit notification">
+          ⚡ Simulate Final Whistle Alert
+        </button>
+      </div>
+
+      <!-- ═══════════════════════════════════ -->
+      <!-- TAB 4: CHAT ZONES                   -->
+      <!-- ═══════════════════════════════════ -->
+      <div class="tab-panel" id="panel-chat">
+        <h1 class="section-title">Section Chat</h1>
+        <p class="section-desc">Ephemeral chat rooms for your seating section. Chats expire after the event.</p>
+
+        <div class="chat-room-selector" id="chatRoomSelector"></div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-input-bar">
+          <input class="chat-input" id="chatInput" type="text" placeholder="Say something to your section..." maxlength="280" autocomplete="off">
+          <button class="chat-send" id="chatSend" aria-label="Send message">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Bottom Navigation ─────────────── -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-tab="heatmap" id="nav-heatmap" aria-label="Heatmap tab">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">Heatmap</span>
+      </button>
+      <button class="nav-item" data-tab="food" id="nav-food" aria-label="Food tab">
+        <span class="nav-icon">🍔</span>
+        <span class="nav-label">Order</span>
+      </button>
+      <button class="nav-item" data-tab="exit" id="nav-exit" aria-label="Exit tab">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Exit</span>
+      </button>
+      <button class="nav-item" data-tab="chat" id="nav-chat" aria-label="Chat tab">
+        <span class="nav-icon">💬</span>
+        <span class="nav-label">Chat</span>
+      </button>
+    </nav>
+
+    <!-- ── Order Modal ───────────────────── -->
+    <div class="modal-overlay" id="orderModal">
+      <div class="modal">
+        <div class="modal__header">
+          <h2 class="modal__title" id="modalStandName">Stand Name</h2>
+          <button class="modal__close" id="modalClose" aria-label="Close modal">✕</button>
+        </div>
+        <div id="modalMenu"></div>
+        <div class="card card--glass mt-lg" id="modalTTFCard">
+          <div style="text-align:center;">
+            <div class="ttf-label" style="font-size:11px; margin-bottom:4px;">ESTIMATED TIME-TO-FOOD</div>
+            <div class="ttf-value text-cyan" id="modalTTF" style="font-size:32px;">—</div>
+          </div>
+        </div>
+        <button class="btn btn--primary mt-md" id="modalOrder" aria-label="Place order">🍕 Place Smart Order</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/heatmap.js"></script>
+  <script src="js/concessions.js"></script>
+  <script src="js/greenpath.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
